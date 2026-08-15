@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Nexus AI — Student Assistant</title>
+
+    <!-- Google Font -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Main CSS -->
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+    <!-- Profile Dropdown CSS -->
+    <style>
+        /* =====================================================
+           USER EMAIL
+        ===================================================== */
+
+        .user-email {
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+
+            font-size: 13px;
+            font-weight: 500;
+
+            color: #b8b8c8;
+
+            padding: 8px 4px;
+        }
+
+
+        /* =====================================================
+           PROFILE WRAPPER
+        ===================================================== */
+
+        .profile-wrapper {
+            position: relative;
+        }
+
+
+        /* =====================================================
+           PROFILE BUTTON
+        ===================================================== */
+
+        .profile-btn {
+            width: 38px;
+            height: 38px;
+
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+
+            background: linear-gradient(
+                135deg,
+                #7c3aed,
+                #4f46e5
+            );
+
+            color: white;
+
+            font-size: 14px;
+            font-weight: 700;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+
+        .profile-btn:hover {
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 6px 20px rgba(99, 102, 241, 0.35);
+        }
+
+
+        /* =====================================================
+           PROFILE MENU
+        ===================================================== */
+
+        .profile-menu {
+            position: absolute;
+
+            top: calc(100% + 10px);
+            right: 0;
+
+            width: 250px;
+
+            background: rgba(24, 24, 32, 0.98);
+
+            border: 1px solid rgba(255, 255, 255, 0.10);
+
+            border-radius: 14px;
+
+            padding: 8px;
+
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.45);
+
+            backdrop-filter: blur(20px);
+
+            z-index: 9999;
+
+            opacity: 0;
+            transform: translateY(-8px) scale(0.98);
+
+            pointer-events: none;
+
+            transition:
+                opacity 0.18s ease,
+                transform 0.18s ease;
+        }
+
+
+        .profile-menu.active {
+            opacity: 1;
+
+            transform:
+                translateY(0)
+                scale(1);
+
+            pointer-events: auto;
+        }
+
+
+        /* =====================================================
+           PROFILE INFO
+        ===================================================== */
+
+        .profile-menu-header {
+            padding: 12px;
+
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.08);
+
+            margin-bottom: 6px;
+        }
+
+
+        .profile-menu-name {
+            font-size: 14px;
+            font-weight: 600;
+
+            color: #ffffff;
+
+            margin-bottom: 4px;
+        }
+
+
+        .profile-menu-email {
+            font-size: 12px;
+
+            color: #9292a3;
+
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+
+        /* =====================================================
+           PROFILE MENU ITEMS
+        ===================================================== */
+
+        .profile-menu-item {
+            width: 100%;
+
+            border: none;
+            background: transparent;
+
+            color: #d7d7e0;
+
+            padding: 11px 12px;
+
+            border-radius: 9px;
+
+            display: flex;
+            align-items: center;
+
+            gap: 10px;
+
+            font-family: inherit;
+            font-size: 13px;
+
+            cursor: pointer;
+
+            text-align: left;
+
+            transition:
+                background 0.15s ease,
+                color 0.15s ease;
+        }
+
+
+        .profile-menu-item:hover {
+            background:
+                rgba(255, 255, 255, 0.07);
+
+            color: white;
+        }
+
+
+        .profile-menu-item.logout {
+            color: #ff8b8b;
+        }
+
+
+        .profile-menu-item.logout:hover {
+            background:
+                rgba(255, 80, 80, 0.10);
+
+            color: #ff6b6b;
+        }
+
+
+        .profile-menu-icon {
+            width: 22px;
+
+            text-align: center;
+
+            font-size: 15px;
+        }
+
+
+        /* =====================================================
+           LIGHT MODE
+        ===================================================== */
+
+        body.light .user-email {
+            color: #555563;
+        }
+
+
+        body.light .profile-menu {
+            background: rgba(255, 255, 255, 0.98);
+
+            border-color:
+                rgba(0, 0, 0, 0.10);
+
+            box-shadow:
+                0 20px 50px rgba(0, 0, 0, 0.15);
+        }
+
+
+        body.light .profile-menu-header {
+            border-bottom-color:
+                rgba(0, 0, 0, 0.08);
+        }
+
+
+        body.light .profile-menu-name {
+            color: #202027;
+        }
+
+
+        body.light .profile-menu-email {
+            color: #777783;
+        }
+
+
+        body.light .profile-menu-item {
+            color: #33333d;
+        }
+
+
+        body.light .profile-menu-item:hover {
+            background:
+                rgba(0, 0, 0, 0.05);
+
+            color: #111118;
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ===================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-top">
+
+
+            <!-- LOGO -->
+
+            <div class="logo">
+
+                <div class="logo-icon">
+                    ✦
+                </div>
+
+                <span>
+                    Nexus AI
+                </span>
+
+            </div>
+
+
+            <!-- NEW CHAT -->
+
+            <button
+                class="new-chat-btn"
+                type="button"
+            >
+
+                <span>
+                    ＋
+                </span>
+
+                New Chat
+
+            </button>
+
+
+            <!-- CHAT HISTORY -->
+
+            <div class="chat-history">
+
+                <p class="section-title">
+                    Recent Chats
+                </p>
+
+
+                <ul id="chatHistoryList">
+
+                    <li>
+                        <span>
+                            ◌
+                        </span>
+
+                        <span class="chat-title">
+                            Binary Search
+                        </span>
+                    </li>
+
+
+                    <li>
+                        <span>
+                            ◌
+                        </span>
+
+                        <span class="chat-title">
+                            DBMS Notes
+                        </span>
+                    </li>
+
+
+                    <li>
+                        <span>
+                            ◌
+                        </span>
+
+                        <span class="chat-title">
+                            Python Loops
+                        </span>
+                    </li>
+
+
+                    <li>
+                        <span>
+                            ◌
+                        </span>
+
+                        <span class="chat-title">
+                            Operating Systems
+                        </span>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================================
+             SIDEBAR BOTTOM
+        ===================================================== -->
+
+        <div class="sidebar-bottom">
+
+
+            <!-- SETTINGS -->
+
+            <button
+                class="sidebar-option"
+                id="settingsButton"
+                type="button"
+            >
+
+                <span>
+                    ⚙
+                </span>
+
+                <span>
+                    Settings
+                </span>
+
+            </button>
+
+
+            <!-- HELP -->
+
+            <button
+                class="sidebar-option"
+                id="helpButton"
+                type="button"
+            >
+
+                <span>
+                    ?
+                </span>
+
+                <span>
+                    Help
+                </span>
+
+            </button>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN CONTENT
+    ===================================================== -->
+
+    <div class="main-content">
+
+
+        <!-- =====================================================
+             NAVBAR
+        ===================================================== -->
+
+        <header class="navbar">
+
+
+            <div class="navbar-title">
+
+                <span class="status-dot"></span>
+
+                <span>
+                    Student Intelligence Platform
+                </span>
+
+            </div>
+
+
+            <div class="navbar-actions">
+
+
+                <!-- USER EMAIL -->
+
+                <div
+                    class="user-email"
+                    id="userEmail"
+                    title="Logged-in account"
+                >
+                    Loading...
+                </div>
+
+
+                <!-- THEME BUTTON -->
+
+                <button
+                    class="icon-btn"
+                    id="themeToggle"
+                    type="button"
+                    title="Toggle theme"
+                >
+                    ☼
+                </button>
+
+
+                <!-- PROFILE -->
+
+                <div class="profile-wrapper">
+
+
+                    <button
+                        class="profile-btn"
+                        id="profileButton"
+                        type="button"
+                        title="Account"
+                        aria-label="Open account menu"
+                        aria-expanded="false"
+                    >
+                        S
+                    </button>
+
+
+                    <!-- PROFILE DROPDOWN -->
+
+                    <div
+                        class="profile-menu"
+                        id="profileMenu"
+                    >
+
+
+                        <div class="profile-menu-header">
+
+                            <div
+                                class="profile-menu-name"
+                                id="profileMenuName"
+                            >
+                                Student
+                            </div>
+
+
+                            <div
+                                class="profile-menu-email"
+                                id="profileMenuEmail"
+                            >
+                                Loading...
+                            </div>
+
+                        </div>
+
+
+                        <!-- PROFILE -->
+
+                        <button
+                            type="button"
+                            class="profile-menu-item"
+                            id="profileMenuButton"
+                        >
+
+                            <span class="profile-menu-icon">
+                                👤
+                            </span>
+
+                            <span>
+                                Profile
+                            </span>
+
+                        </button>
+
+
+                        <!-- LOGOUT -->
+
+                        <button
+                            type="button"
+                            class="profile-menu-item logout"
+                            id="logoutButton"
+                        >
+
+                            <span class="profile-menu-icon">
+                                🚪
+                            </span>
+
+                            <span>
+                                Logout
+                            </span>
+
+                        </button>
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =====================================================
+             CHAT AREA
+        ===================================================== -->
+
+        <main class="chat-section">
+
+
+            <!-- AMBIENT BACKGROUND -->
+
+            <div class="ambient ambient-one"></div>
+
+            <div class="ambient ambient-two"></div>
+
+            <div class="ambient ambient-three"></div>
+
+
+            <!-- MESSAGES -->
+
+            <div class="messages"></div>
+
+
+            <!-- WELCOME -->
+
+            <div class="welcome">
+
+
+                <!-- BADGE -->
+
+                <div class="welcome-badge">
+
+                    <span class="badge-sparkle">
+                        ✦
+                    </span>
+
+                    AI-Powered Student Assistant
+
+                </div>
+
+
+                <!-- HEADING -->
+
+                <h1>
+
+                    Learn smarter.
+
+                    <span>
+                        Think bigger.
+                    </span>
+
+                </h1>
+
+
+                <!-- DESCRIPTION -->
+
+                <p class="welcome-description">
+
+                    Your personal AI companion for
+                    learning, coding, problem solving
+                    and everything in between.
+
+                </p>
+
+
+                <!-- SUGGESTIONS -->
+
+                <div class="suggestion-grid">
+
+
+                    <!-- CARD 1 -->
+
+                    <button
+                        class="suggestion-card"
+                        type="button"
+                    >
+
+                        <div class="suggestion-icon">
+                            🧠
+                        </div>
+
+
+                        <div class="suggestion-content">
+
+                            <strong>
+                                Explain a concept
+                            </strong>
+
+                            <span>
+                                Make difficult topics simple
+                            </span>
+
+                        </div>
+
+
+                        <span class="suggestion-arrow">
+                            →
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- CARD 2 -->
+
+                    <button
+                        class="suggestion-card"
+                        type="button"
+                    >
+
+                        <div class="suggestion-icon">
+                            💻
+                        </div>
+
+
+                        <div class="suggestion-content">
+
+                            <strong>
+                                Help me code
+                            </strong>
+
+                            <span>
+                                Debug and understand code
+                            </span>
+
+                        </div>
+
+
+                        <span class="suggestion-arrow">
+                            →
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- CARD 3 -->
+
+                    <button
+                        class="suggestion-card"
+                        type="button"
+                    >
+
+                        <div class="suggestion-icon">
+                            📚
+                        </div>
+
+
+                        <div class="suggestion-content">
+
+                            <strong>
+                                Study with me
+                            </strong>
+
+                            <span>
+                                Learn topics step by step
+                            </span>
+
+                        </div>
+
+
+                        <span class="suggestion-arrow">
+                            →
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- CARD 4 -->
+
+                    <button
+                        class="suggestion-card"
+                        type="button"
+                    >
+
+                        <div class="suggestion-icon">
+                            🎯
+                        </div>
+
+
+                        <div class="suggestion-content">
+
+                            <strong>
+                                Prepare for interviews
+                            </strong>
+
+                            <span>
+                                Practice technical questions
+                            </span>
+
+                        </div>
+
+
+                        <span class="suggestion-arrow">
+                            →
+                        </span>
+
+                    </button>
+
+
+                </div>
+
+            </div>
+
+        </main>
+
+
+
+        <!-- =====================================================
+             INPUT SECTION
+        ===================================================== -->
+
+        <footer class="input-section">
+
+
+            <div class="input-wrapper">
+
+                <input
+                    type="text"
+                    id="chatInput"
+                    placeholder="Ask Nexus anything..."
+                    autocomplete="off"
+                >
+
+
+                <button
+                    class="send-btn"
+                    id="sendButton"
+                    type="button"
+                    title="Send message"
+                >
+                    ↑
+                </button>
+
+            </div>
+
+
+            <p class="input-hint">
+
+                Nexus AI can make mistakes.
+                Verify important information.
+
+            </p>
+
+        </footer>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     SETTINGS OVERLAY
+========================================================= -->
+
+<div
+    class="settings-overlay"
+    id="settingsOverlay"
+    aria-hidden="true"
+>
+
+    <div
+        class="settings-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settingsTitle"
+    >
+
+
+        <!-- SETTINGS HEADER -->
+
+        <div class="settings-header">
+
+            <div class="settings-header-text">
+
+                <h2 id="settingsTitle">
+                    Settings
+                </h2>
+
+                <p>
+                    Manage your Nexus AI experience.
+                </p>
+
+            </div>
+
+
+            <button
+                class="settings-close"
+                id="settingsClose"
+                type="button"
+                aria-label="Close settings"
+                title="Close settings"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+
+        <!-- NEXUS AI -->
+
+        <section class="settings-section">
+
+            <div class="settings-section-title">
+
+                <div class="settings-icon">
+                    ✦
+                </div>
+
+                <div>
+
+                    <h3>
+                        Nexus AI
+                    </h3>
+
+                    <p>
+                        Customize how Nexus responds.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Response style
+                    </strong>
+
+                    <span>
+                        Choose how detailed responses should be.
+                    </span>
+
+                </div>
+
+
+                <select
+                    id="responseStyle"
+                    class="settings-select"
+                >
+
+                    <option value="balanced">
+                        Balanced
+                    </option>
+
+                    <option value="concise">
+                        Concise
+                    </option>
+
+                    <option value="detailed">
+                        Detailed
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Personalization
+                    </strong>
+
+                    <span>
+                        Allow Nexus to remember preferences.
+                    </span>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="personalizationToggle"
+                        checked
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- CHAT -->
+
+        <section class="settings-section">
+
+            <div class="settings-section-title">
+
+                <div class="settings-icon">
+                    💬
+                </div>
+
+                <div>
+
+                    <h3>
+                        Chat
+                    </h3>
+
+                    <p>
+                        Control your conversation experience.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Auto-scroll
+                    </strong>
+
+                    <span>
+                        Automatically follow new responses.
+                    </span>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="autoScrollToggle"
+                        checked
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Message animations
+                    </strong>
+
+                    <span>
+                        Animate new messages.
+                    </span>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="animationToggle"
+                        checked
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Compact mode
+                    </strong>
+
+                    <span>
+                        Reduce spacing between chat messages.
+                    </span>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="compactModeToggle"
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Notifications
+                    </strong>
+
+                    <span>
+                        Enable Nexus notifications.
+                    </span>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="notificationsToggle"
+                        checked
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Gmail notifications
+                    </strong>
+
+                    <span>
+                        Receive Gmail-related notifications.
+                    </span>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="gmailNotificationsToggle"
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- APPEARANCE -->
+
+        <section class="settings-section">
+
+            <div class="settings-section-title">
+
+                <div class="settings-icon">
+                    ◐
+                </div>
+
+                <div>
+
+                    <h3>
+                        Appearance
+                    </h3>
+
+                    <p>
+                        Choose how Nexus AI looks.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Theme
+                    </strong>
+
+                    <span>
+                        Switch between dark and light mode.
+                    </span>
+
+                </div>
+
+
+                <select
+                    id="themeSelect"
+                    class="settings-select"
+                >
+
+                    <option value="dark">
+                        Dark
+                    </option>
+
+                    <option value="light">
+                        Light
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Language
+                    </strong>
+
+                    <span>
+                        Choose the interface language.
+                    </span>
+
+                </div>
+
+
+                <select
+                    id="languageSelect"
+                    class="settings-select"
+                >
+
+                    <option value="en">
+                        English
+                    </option>
+
+                </select>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- CHAT HISTORY -->
+
+        <section class="settings-section">
+
+            <div class="settings-section-title">
+
+                <div class="settings-icon">
+                    🗑
+                </div>
+
+                <div>
+
+                    <h3>
+                        Chat history
+                    </h3>
+
+                    <p>
+                        Manage conversations stored in this browser.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Save chat history
+                    </strong>
+
+                    <span>
+                        Store conversations in this browser.
+                    </span>
+
+                </div>
+
+
+                <label class="switch">
+
+                    <input
+                        type="checkbox"
+                        id="saveHistoryToggle"
+                        checked
+                    >
+
+                    <span class="slider"></span>
+
+                </label>
+
+            </div>
+
+
+            <div class="settings-item">
+
+                <div class="settings-item-info">
+
+                    <strong>
+                        Delete conversations
+                    </strong>
+
+                    <span>
+                        Permanently remove saved conversations.
+                    </span>
+
+                </div>
+
+
+                <button
+                    class="clear-history-btn"
+                    id="clearHistoryButton"
+                    type="button"
+                >
+                    Clear all
+                </button>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ABOUT -->
+
+        <section class="settings-section">
+
+            <div class="settings-section-title">
+
+                <div class="settings-icon">
+                    ℹ
+                </div>
+
+                <div>
+
+                    <h3>
+                        About Nexus AI
+                    </h3>
+
+                    <p>
+                        Your personal student AI assistant.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="about-version">
+
+                <span>
+                    Nexus AI
+                </span>
+
+                <span>
+                    Student Assistant · v1.0
+                </span>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- FOOTER -->
+
+        <div class="settings-footer">
+
+            <span>
+                Nexus AI
+            </span>
+
+            <span>
+                Built for students
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- =========================================================
+     MARKED.JS
+========================================================= -->
+
+<script
+    src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"
+></script>
+
+
+
+<!-- =========================================================
+     MAIN JAVASCRIPT
+========================================================= -->
+
+<script src="script.js"></script>
+
+
+
+<!-- =========================================================
+     PROFILE JAVASCRIPT
+========================================================= -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    /* =====================================================
+       ELEMENTS
+    ===================================================== */
+
+    const userEmailElement =
+        document.getElementById("userEmail");
+
+    const profileButton =
+        document.getElementById("profileButton");
+
+    const profileMenu =
+        document.getElementById("profileMenu");
+
+    const profileMenuName =
+        document.getElementById("profileMenuName");
+
+    const profileMenuEmail =
+        document.getElementById("profileMenuEmail");
+
+    const profileMenuButton =
+        document.getElementById("profileMenuButton");
+
+    const logoutButton =
+        document.getElementById("logoutButton");
+
+
+    /* =====================================================
+       GET LOGGED-IN USER
+    ===================================================== */
+
+    let nexusUser = null;
+
+
+    try {
+
+        const savedUser =
+            localStorage.getItem("nexusUser");
+
+
+        if (savedUser) {
+
+            nexusUser =
+                JSON.parse(savedUser);
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            "Could not read logged-in user:",
+            error
+        );
+
+    }
+
+
+    /* =====================================================
+       CHECK LOGIN
+    ===================================================== */
+
+    if (
+        !nexusUser ||
+        !nexusUser.email
+    ) {
+
+        window.location.href =
+            "login.html";
+
+        return;
+
+    }
+
+
+    /* =====================================================
+       USER DETAILS
+    ===================================================== */
+
+    const email =
+        String(
+            nexusUser.email || ""
+        ).trim();
+
+
+    const name =
+        String(
+            nexusUser.name ||
+            nexusUser.username ||
+            nexusUser.full_name ||
+            "Student"
+        ).trim();
+
+
+    /* =====================================================
+       GET PROFILE INITIAL
+    ===================================================== */
+
+    let initial = "S";
+
+
+    if (
+        name &&
+        name !== "Student"
+    ) {
+
+        initial =
+            name
+                .charAt(0)
+                .toUpperCase();
+
+    } else if (email) {
+
+        initial =
+            email
+                .charAt(0)
+                .toUpperCase();
+
+    }
+
+
+    /* =====================================================
+       UPDATE EMAIL
+    ===================================================== */
+
+    if (userEmailElement) {
+
+        userEmailElement.textContent =
+            email;
+
+        userEmailElement.title =
+            email;
+
+    }
+
+
+    /* =====================================================
+       UPDATE PROFILE BUTTON
+    ===================================================== */
+
+    if (profileButton) {
+
+        profileButton.textContent =
+            initial;
+
+    }
+
+
+    /* =====================================================
+       UPDATE PROFILE MENU
+    ===================================================== */
+
+    if (profileMenuName) {
+
+        profileMenuName.textContent =
+            name;
+
+    }
+
+
+    if (profileMenuEmail) {
+
+        profileMenuEmail.textContent =
+            email;
+
+        profileMenuEmail.title =
+            email;
+
+    }
+
+
+    /* =====================================================
+       CLOSE PROFILE MENU
+    ===================================================== */
+
+    function closeProfileMenu() {
+
+        if (!profileMenu) {
+            return;
+        }
+
+
+        profileMenu.classList.remove(
+            "active"
+        );
+
+
+        if (profileButton) {
+
+            profileButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       TOGGLE PROFILE MENU
+    ===================================================== */
+
+    function toggleProfileMenu() {
+
+        if (!profileMenu) {
+            return;
+        }
+
+
+        const isOpen =
+            profileMenu.classList.contains(
+                "active"
+            );
+
+
+        if (isOpen) {
+
+            closeProfileMenu();
+
+        } else {
+
+            profileMenu.classList.add(
+                "active"
+            );
+
+
+            if (profileButton) {
+
+                profileButton.setAttribute(
+                    "aria-expanded",
+                    "true"
+                );
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       PROFILE BUTTON CLICK
+    ===================================================== */
+
+    if (profileButton) {
+
+        profileButton.addEventListener(
+            "click",
+            (event) => {
+
+                event.stopPropagation();
+
+                toggleProfileMenu();
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       PREVENT MENU CLICK FROM CLOSING
+    ===================================================== */
+
+    if (profileMenu) {
+
+        profileMenu.addEventListener(
+            "click",
+            (event) => {
+
+                event.stopPropagation();
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       CLICK OUTSIDE
+    ===================================================== */
+
+    document.addEventListener(
+        "click",
+        () => {
+
+            closeProfileMenu();
+
+        }
+    );
+
+
+    /* =====================================================
+       PROFILE BUTTON
+    ===================================================== */
+
+    if (profileMenuButton) {
+
+        profileMenuButton.addEventListener(
+            "click",
+            () => {
+
+                closeProfileMenu();
+
+
+                alert(
+                    "Profile\n\n" +
+                    "Name: " +
+                    name +
+                    "\n" +
+                    "Email: " +
+                    email
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       LOGOUT
+    ===================================================== */
+
+    if (logoutButton) {
+
+        logoutButton.addEventListener(
+            "click",
+            () => {
+
+                const confirmed =
+                    confirm(
+                        "Are you sure you want to logout?"
+                    );
+
+
+                if (!confirmed) {
+                    return;
+                }
+
+
+                localStorage.removeItem(
+                    "nexusUser"
+                );
+
+
+                closeProfileMenu();
+
+
+                window.location.href =
+                    "login.html";
+
+            }
+        );
+
+    }
+
+
+    console.log(
+        "Logged-in Nexus user:",
+        nexusUser
+    );
+
+});
+
+</script>
+
+
+</body>
+
+</html>
